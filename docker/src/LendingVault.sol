@@ -7,8 +7,19 @@ contract GovToken {
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
     uint256 public totalSupply;
+    address public owner;
 
+    constructor() {
+        owner = msg.sender;
+    }
+
+    // Only the deployer ever mints (once, at setup, to seed MiniAMM) --
+    // without this, a player can just mint themselves arbitrary
+    // collateral directly and call LendingVault.borrow() without ever
+    // touching MiniAMM's price, skipping the single-transaction
+    // manipulation this box is actually about.
     function mint(address to, uint256 amount) external {
+        require(msg.sender == owner, "not owner");
         balanceOf[to] += amount;
         totalSupply += amount;
     }
